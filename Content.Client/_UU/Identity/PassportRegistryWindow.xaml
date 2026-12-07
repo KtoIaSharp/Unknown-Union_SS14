@@ -1,0 +1,29 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               Title="{Loc 'passport-registry-title'}"
+               MinSize="560 400">
+    <PanelContainer StyleClasses="PdaBackgroundRect" ModulateSelfOverride="#121212" />
+    <PanelContainer StyleClasses="PdaBorderRect" Modulate="#31383f" />
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+        <BoxContainer Orientation="Horizontal" SeparationOverride="10" Margin="0 0 0 4">
+            <EntityPrototypeView Name="DeviceView" Scale="1.5 1.5" MinSize="48 48" />
+            <BoxContainer Orientation="Vertical" VerticalExpand="True">
+                <Label Name="Title" StyleClasses="ConsoleHeading" Text="{Loc 'passport-registry-title'}" />
+                <Label Name="FactionLabel" StyleClasses="ConsoleSubHeading" />
+            </BoxContainer>
+        </BoxContainer>
+        <PanelContainer StyleClasses="LowDivider" HorizontalExpand="True" Margin="10 0 10 6" SetHeight="2" />
+
+        <Label Name="SearchLabel" StyleClasses="ConsoleText" Text="{Loc 'passport-registry-search'}" />
+        <LineEdit Name="SearchInput" PlaceHolder="{Loc 'passport-registry-search-placeholder'}" Margin="0 0 0 4" />
+
+        <ScrollContainer HorizontalExpand="True" VerticalExpand="True" MinSize="0 240">
+            <BoxContainer Name="EntryList" Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True" />
+        </ScrollContainer>
+
+        <Button Name="CloseAction" StyleClasses="ButtonColorRed" MinWidth="140" HorizontalAlignment="Right"
+                Text="{Loc 'passport-registry-close'}" />
+        <RichTextLabel Name="Footer" StyleClasses="LabelSubText" MaxWidth="520"
+                       Text="{Loc 'passport-registry-footer'}" />
+    </BoxContainer>
+</DefaultWindow>

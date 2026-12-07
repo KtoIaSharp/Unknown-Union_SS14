@@ -102,10 +102,15 @@
   description: An empty passport form. The passport office fills it in.
   components:
   - type: Sprite
-    sprite: _UU/work_id.rsi
+    sprite: _UU/passport.rsi
     state: icon
   - type: Item
     size: Tiny
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
   - type: Passport
   - type: UserInterface
     interfaces:
@@ -184,3 +189,40 @@
     interfaces:
       enum.PassportUiKey.Desk:
         type: PassportDeskBui
+
+- type: entity
+  parent: BaseStructure
+  id: PassportRegistryConsole
+  name: passport registry console
+  description: Searches issued passports by ID or name and voids them.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _UU/work_console.rsi
+    noRot: false
+    layers:
+    - state: icon
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.35,0.45,0.35"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: ApcPowerReceiver
+    powerLoad: 150
+  - type: ExtensionCableReceiver
+  - type: InteractionOutline
+  - type: Anchorable
+  - type: PassportRegistryConsole
+  - type: FactionBound
+  - type: UserInterface
+    interfaces:
+      enum.PassportRegistryUiKey.Registry:
+        type: PassportRegistryBui

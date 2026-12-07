@@ -146,3 +146,23 @@ document-printer-verb-passport = Напечатать бланк паспорт�
 document-printer-verb-workid = Напечатать бланк удостоверения
 document-printer-needs-paper = Нужен лист бумаги в руке.
 document-printer-printed = Бланк напечатан.
+
+# Паспортный реестр
+ent-PassportRegistryConsole = консоль паспортного реестра
+    .desc = Ищет выданные паспорта по ИД или имени и аннулирует их.
+passport-registry-title = Паспортный реестр
+passport-registry-faction = Государство: {$state}
+passport-registry-faction-none = Все паспорта (консоль не закреплена)
+passport-registry-search = Поиск по ИД или имени:
+passport-registry-search-placeholder = например A7K2
+passport-registry-empty = Паспортов нет.
+passport-registry-entry-main = {$id} · {$name} · {$species}
+passport-registry-entry-details = Гражданство: {$state} · выдан {$date} · {$who}
+passport-registry-void = Аннулировать
+passport-registry-restore = Восстановить
+passport-registry-voided-label = АННУЛИРОВАН
+passport-registry-voided = Паспорт {$id} аннулирован.
+passport-registry-restored = Паспорт {$id} восстановлен.
+passport-registry-entry-missing = Такого паспорта нет в реестре.
+passport-registry-close = Закрыть
+passport-registry-footer = Аннулированный паспорт остаётся в реестре, но помечается как недействительный.

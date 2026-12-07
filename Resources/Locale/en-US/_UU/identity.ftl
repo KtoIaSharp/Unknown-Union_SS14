@@ -146,3 +146,23 @@ document-printer-verb-passport = Print passport form
 document-printer-verb-workid = Print work certificate form
 document-printer-needs-paper = You need a sheet of paper in your hand.
 document-printer-printed = Form printed.
+
+# Passport registry
+ent-PassportRegistryConsole = passport registry console
+    .desc = Searches issued passports by ID or name and voids them.
+passport-registry-title = Passport registry
+passport-registry-faction = State: {$state}
+passport-registry-faction-none = All passports (console is not bound)
+passport-registry-search = Search by ID or name:
+passport-registry-search-placeholder = e.g. A7K2
+passport-registry-empty = No passports yet.
+passport-registry-entry-main = {$id} · {$name} · {$species}
+passport-registry-entry-details = Citizenship: {$state} · issued {$date} · {$who}
+passport-registry-void = Void
+passport-registry-restore = Restore
+passport-registry-voided-label = VOIDED
+passport-registry-voided = Passport {$id} voided.
+passport-registry-restored = Passport {$id} restored.
+passport-registry-entry-missing = There is no such passport in the registry.
+passport-registry-close = Close
+passport-registry-footer = A voided passport stays in the registry but is marked invalid.

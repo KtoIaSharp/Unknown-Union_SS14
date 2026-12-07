@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Content.Server._UU.FactionSystem;
 using Content.Shared._UU.Identity;
@@ -35,6 +36,7 @@ public sealed class PassportSystem : EntitySystem
     [Dependency] private readonly MetaDataSystem _meta = default!;
 
     private readonly HashSet<string> _usedIds = new();
+    private readonly Dictionary<string, PassportRegistryEntry> _registry = new();
 
     public override void Initialize()
     {
@@ -46,7 +48,40 @@ public sealed class PassportSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
     }
 
-    private void OnRoundRestart(RoundRestartCleanupEvent ev) => _usedIds.Clear();
+    private void OnRoundRestart(RoundRestartCleanupEvent ev)
+    {
+        _usedIds.Clear();
+        _registry.Clear();
+    }
+
+    /// <summary>Записи реестра; при заданном государстве — только паспорта этого государства.</summary>
+    public List<PassportRegistryEntry> Entries(int? factionId) =>
+        _registry.Values
+            .Where(e => factionId == null || e.CitizenshipId == factionId)
+            .OrderBy(e => e.PassportId)
+            .ToList();
+
+    /// <summary>Аннулировать или восстановить паспорт: реестр и сам предмет.</summary>
+    public bool TrySetVoided(string passportId, bool voided)
+    {
+        if (!_registry.TryGetValue(passportId, out var entry))
+            return false;
+
+        entry.Voided = voided;
+
+        var query = EntityQueryEnumerator<PassportComponent>();
+        while (query.MoveNext(out var uid, out var passport))
+        {
+            if (passport.PassportId != passportId)
+                continue;
+
+            passport.Voided = voided;
+            Dirty(uid, passport);
+            UpdateBui((uid, passport));
+        }
+
+        return true;
+    }
 
     public string GenerateId()
     {
@@ -80,6 +115,19 @@ public sealed class PassportSystem : EntitySystem
         comp.IssuedAt = GameDate();
         Dirty(passport.Owner, comp);
         _meta.SetEntityName(passport.Owner, Loc.GetString("passport-issued-name", ("id", comp.PassportId)));
+
+        _registry[comp.PassportId] = new PassportRegistryEntry
+        {
+            PassportId = comp.PassportId,
+            HolderName = comp.HolderName ?? string.Empty,
+            Species = comp.Species ?? string.Empty,
+            Age = comp.Age,
+            Citizenship = comp.Citizenship,
+            CitizenshipId = comp.CitizenshipId,
+            IssuedBy = comp.IssuedBy,
+            IssuedAt = comp.IssuedAt,
+        };
+
         UpdateBui(passport);
     }
 
@@ -291,5 +339,62 @@ public sealed class DocumentPressSystem : EntitySystem
         }
 
         return null;
+    }
+}
+
+/// <summary>Passport registry console: list, search by ID and void.</summary>
+public sealed class PassportRegistrySystem : EntitySystem
+{
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly PassportSystem _passports = default!;
+    [Dependency] private readonly FactionBoundSystem _factionBound = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<PassportRegistryConsoleComponent, ActivateInWorldEvent>(OnActivate);
+        SubscribeLocalEvent<PassportRegistryConsoleComponent, BoundUIOpenedEvent>(OnOpened);
+        SubscribeLocalEvent<PassportRegistryConsoleComponent, PassportRegistryVoidMessage>(OnVoid);
+    }
+
+    private void OnActivate(Entity<PassportRegistryConsoleComponent> ent, ref ActivateInWorldEvent args)
+    {
+        if (args.Handled || !args.Complex)
+            return;
+
+        args.Handled = true;
+        UpdateBui(ent, args.User);
+        _ui.OpenUi(ent.Owner, PassportRegistryUiKey.Registry, args.User);
+    }
+
+    private void OnOpened(Entity<PassportRegistryConsoleComponent> ent, ref BoundUIOpenedEvent args) => UpdateBui(ent, args.Actor);
+
+    private void OnVoid(Entity<PassportRegistryConsoleComponent> ent, ref PassportRegistryVoidMessage args)
+    {
+        if (!_passports.TrySetVoided(args.PassportId, args.Void))
+        {
+            _popup.PopupEntity(Loc.GetString("passport-registry-entry-missing"), ent.Owner, args.Actor, PopupType.MediumCaution);
+            return;
+        }
+
+        _popup.PopupEntity(
+            Loc.GetString(args.Void ? "passport-registry-voided" : "passport-registry-restored", ("id", args.PassportId)),
+            ent.Owner, args.Actor);
+        UpdateBui(ent, args.Actor);
+    }
+
+    private void UpdateBui(Entity<PassportRegistryConsoleComponent> ent, EntityUid user)
+    {
+        int? factionId = null;
+        string? factionName = null;
+        if (_factionBound.TryGetFaction(ent, out var id, out var name))
+        {
+            factionId = id;
+            factionName = name;
+        }
+
+        _ui.SetUiState(ent.Owner, PassportRegistryUiKey.Registry,
+            new PassportRegistryBuiState(_passports.Entries(factionId), factionName));
     }
 }
