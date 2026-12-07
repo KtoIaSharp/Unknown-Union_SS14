@@ -68,7 +68,25 @@ python RUN_THIS.py          # инициализация сабмодулей и
 - `dotnet build SpaceStation14.slnx -c Debug` — полная сборка
 - `runserver.bat` / `runclient.bat` — сервер / клиент
 - `duo.bat` — сервер и два клиента сразу (плюс TTS, если поднят Docker)
-- `tts_start.bat` — поднять контейнер TTS
+- `tts_start.bat` — поднять контейнер TTS (если контейнера нет, создаст его из образа `uu-tts:v5`)
+
+### TTS
+
+Озвучка работает через локальный HTTP-сервис: сервер отправляет `POST` на
+`tts.api_url` (по умолчанию `http://127.0.0.1:5000/tts`, токен в `[tts] api_token`).
+Сейчас используется модель Silero **v5** (`ru`), голоса `aidar`, `baya`, `kseniya`,
+`xenia`, `eugene`; наши кастомные голоса из `Resources/Prototypes/Corvax/tts-voices.yml`
+без файлов `.pt` откатываются на базовые.
+
+Образ собирается из `Tools/tts-v5`:
+
+```
+docker build -t uu-tts:v5 Tools/tts-v5
+```
+
+Базой служит готовый `ss14-tts` с уже положенной моделью v5; патч
+(`Tools/tts-v5/patch_tts.py`) переводит кодирование в ogg на `ffmpeg` (libsndfile в
+образе собран без vorbis) и разворачивает голос `random` в случайный базовый.
 
 **Собирайте в Debug.** Конфигурация Release сейчас падает на анализаторах по всему проекту
 (`RA0049`/`RA0051`: `[Dependency]`-поля объявлены `readonly`, системы не помечены `partial`).
