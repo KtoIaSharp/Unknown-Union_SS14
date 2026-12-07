@@ -183,8 +183,30 @@ public sealed class PassportDeskSystem : EntitySystem
 
         var hasFaction = _factionBound.TryGetFaction(ent, out var factionId, out var factionName);
         _passports.Issue(blank, args.Actor, profile, hasFaction ? factionName : null, hasFaction ? factionId : null);
+
+        // Фотография из второй руки переносится в паспорт и расходуется.
+        if (FindPhoto(args.Actor) is { } photo && TryComp<WorkPhotoComponent>(photo, out var photoComp) && photoComp.Snapshot != null)
+        {
+            var card = blank.Comp;
+            card.Photo = photoComp.Snapshot;
+            Dirty(blank.Owner, card);
+            QueueDel(photo);
+            _passports.UpdateBui(blank);
+        }
+
         _popup.PopupEntity(Loc.GetString("passport-desk-issued", ("id", blank.Comp.PassportId ?? string.Empty)), ent.Owner, args.Actor);
         UpdateBui(ent, args.Actor);
+    }
+
+    private EntityUid? FindPhoto(EntityUid user)
+    {
+        foreach (var held in _hands.EnumerateHeld(user))
+        {
+            if (HasComp<WorkPhotoComponent>(held))
+                return held;
+        }
+
+        return null;
     }
 
     private void UpdateBui(Entity<PassportDeskComponent> desk, EntityUid user)
