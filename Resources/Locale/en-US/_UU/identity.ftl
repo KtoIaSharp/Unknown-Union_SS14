@@ -102,3 +102,47 @@ faction-bound-no-state = You need a state to bind it.
 
 position-scanner-revoked = The tag is revoked: this card no longer applies.
 work-card-revoked-by = TAG REVOKED: {$state}, {$date}
+
+# Passport
+ent-PassportBlank = blank passport
+    .desc = An empty passport form. The passport office fills it in and certifies it.
+ent-WorkIdCardBlank = blank work certificate
+    .desc = An empty plastic card. It is filled from a signed employment contract.
+ent-PassportDesk = passport office
+    .desc = Fills blank passports: name, photo, age, species and citizenship.
+ent-DocumentPrinter = document press
+    .desc = Prints blank document forms from paper.
+
+passport-window-title = Passport
+passport-no-photo = no photo
+passport-unknown = —
+passport-blank = blank form
+passport-blank-hint = The form is not filled. Visit the passport office.
+passport-no-citizenship = no citizenship
+passport-label-name = Name: {$value}
+passport-label-species = Species: {$value}
+passport-label-age = Age: {$value}
+passport-label-citizenship = Citizenship: {$value}
+passport-label-id = Passport ID: {$value}
+passport-issued-name = passport: {$id}
+passport-issued-line = Issued: {$who}, {$date}
+passport-voided = PASSPORT VOIDED
+passport-footer = The first page is citizenship: whose passport this is. The four-character ID is used to find it in the registry.
+passport-examine-blank = A blank passport form.
+passport-examine-id = [color=gold]Passport ID:[/color] {$id}
+passport-examine-holder = [color=gold]Name:[/color] {$name}
+passport-examine-citizenship = [color=gold]Citizenship:[/color] {$state}
+passport-examine-voided = [color=red]This passport is voided.[/color]
+
+passport-desk-title = Passport office
+passport-desk-issue = Certify and issue
+passport-desk-footer = Hold a blank passport form. The window fills name, species, age and citizenship; the ID is assigned when you certify.
+passport-desk-needs-blank = You need a blank passport form in your hand.
+passport-desk-issued = Passport issued. ID: {$id}
+passport-desk-bound = State: {$state}
+passport-desk-unbound = This desk is not bound to a state.
+
+document-printer-verb-passport = Print passport form
+document-printer-verb-workid = Print work certificate form
+document-printer-needs-paper = You need a sheet of paper in your hand.
+document-printer-printed = Form printed.

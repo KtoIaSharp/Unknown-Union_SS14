@@ -102,3 +102,47 @@ faction-bound-no-state = Нужно государство, чтобы закр�
 
 position-scanner-revoked = Тег отозван: карта больше не применяется.
 work-card-revoked-by = ТЕГ ОТОЗВАН: {$state}, {$date}
+
+# Паспорт
+ent-PassportBlank = бланк паспорта
+    .desc = Пустая форма паспорта. Паспортный стол заполняет её и заверяет.
+ent-WorkIdCardBlank = пустой бланк удостоверения
+    .desc = Пустая пластиковая карта. Оформляется по подписанному договору о трудоустройстве.
+ent-PassportDesk = паспортный стол
+    .desc = Заполняет бланки паспортов: имя, фото, возраст, раса и гражданство.
+ent-DocumentPrinter = станок документов
+    .desc = Печатает пустые бланки документов из бумаги.
+
+passport-window-title = Паспорт
+passport-no-photo = нет фотографии
+passport-unknown = —
+passport-blank = пустой бланк
+passport-blank-hint = Бланк не заполнен. Обратитесь в паспортный стол.
+passport-no-citizenship = без гражданства
+passport-label-name = Имя: {$value}
+passport-label-species = Раса: {$value}
+passport-label-age = Возраст: {$value}
+passport-label-citizenship = Гражданство: {$value}
+passport-label-id = ИД паспорта: {$value}
+passport-issued-name = паспорт: {$id}
+passport-issued-line = Выдан: {$who}, {$date}
+passport-voided = ПАСПОРТ АННУЛИРОВАН
+passport-footer = Первая страница — гражданство: чей это паспорт. ИД из четырёх символов нужен для поиска в реестре.
+passport-examine-blank = Пустой бланк паспорта.
+passport-examine-id = [color=gold]ИД паспорта:[/color] {$id}
+passport-examine-holder = [color=gold]Имя:[/color] {$name}
+passport-examine-citizenship = [color=gold]Гражданство:[/color] {$state}
+passport-examine-voided = [color=red]Паспорт аннулирован.[/color]
+
+passport-desk-title = Паспортный стол
+passport-desk-issue = Заверить и выдать
+passport-desk-footer = Вставьте пустой бланк паспорта в руку. В окне заполняются имя, раса, возраст и гражданство, ИД присваивается при заверении.
+passport-desk-needs-blank = Нужен пустой бланк паспорта в руке.
+passport-desk-issued = Паспорт выдан. ИД: {$id}
+passport-desk-bound = Государство: {$state}
+passport-desk-unbound = Стол не закреплён за государством.
+
+document-printer-verb-passport = Напечатать бланк паспорта
+document-printer-verb-workid = Напечатать бланк удостоверения
+document-printer-needs-paper = Нужен лист бумаги в руке.
+document-printer-printed = Бланк напечатан.

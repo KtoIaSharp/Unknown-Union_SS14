@@ -94,3 +94,93 @@
   - type: WorkRegistryStamp
   - type: FactionBound
 
+
+- type: entity
+  parent: BaseItem
+  id: PassportBlank
+  name: blank passport
+  description: An empty passport form. The passport office fills it in.
+  components:
+  - type: Sprite
+    sprite: _UU/work_id.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Passport
+  - type: UserInterface
+    interfaces:
+      enum.PassportUiKey.Passport:
+        type: PassportBui
+
+- type: entity
+  parent: WorkIdCard
+  id: WorkIdCardBlank
+  name: blank work certificate
+  description: An empty work certificate form printed by the document press.
+
+- type: entity
+  parent: BaseStructure
+  id: DocumentPrinter
+  name: document press
+  description: Prints blank documents from paper. Passports, work certificates and other forms.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _UU/typewriter.rsi
+    state: idle
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.35,0.45,0.35"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: ApcPowerReceiver
+    powerLoad: 100
+  - type: ExtensionCableReceiver
+  - type: InteractionOutline
+  - type: Anchorable
+  - type: DocumentPress
+
+- type: entity
+  parent: BaseStructure
+  id: PassportDesk
+  name: passport office
+  description: Issues passports with a photo, citizenship and a short passport ID.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _UU/work_console.rsi
+    noRot: false
+    layers:
+    - state: icon
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.35,0.45,0.35"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: ApcPowerReceiver
+    powerLoad: 150
+  - type: ExtensionCableReceiver
+  - type: InteractionOutline
+  - type: Anchorable
+  - type: PassportDesk
+  - type: FactionBound
+  - type: UserInterface
+    interfaces:
+      enum.PassportUiKey.Desk:
+        type: PassportDeskBui

@@ -85,7 +85,18 @@ public sealed class EmploymentContractSystem : EntitySystem
     {
         var contract = ent.Comp;
 
-        var card = Spawn("WorkIdCard", Transform(ent).Coordinates);
+        // Если игрок держит пустой бланк из станка документов — оформляем прямо на нём.
+        EntityUid? blank = null;
+        foreach (var held in _hands.EnumerateHeld(user))
+        {
+            if (TryComp<WorkIdCardComponent>(held, out var heldCard) && !heldCard.Issued)
+            {
+                blank = held;
+                break;
+            }
+        }
+
+        var card = blank ?? Spawn("WorkIdCard", Transform(ent).Coordinates);
 
         if (!TryComp<WorkIdCardComponent>(card, out var comp))
         {
