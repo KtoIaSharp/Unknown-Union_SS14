@@ -19,7 +19,8 @@ namespace Content.Client._UU.Identity;
 /// </summary>
 public sealed class PassportTargetingOverlay : Control
 {
-    private const float PickRange = 0.9f;
+    // 3x3 тайла вокруг курсора: половина стороны — 1.5 тайла.
+    private const float PickRange = 1.5f;
 
     private readonly IInputManager _input = IoCManager.Resolve<IInputManager>();
     private readonly IEyeManager _eye = IoCManager.Resolve<IEyeManager>();
@@ -41,11 +42,31 @@ public sealed class PassportTargetingOverlay : Control
         var cursor = Cursor();
         var accent = new Color(0.62f, 0.55f, 0.95f, 0.95f);
         var soft = new Color(1f, 1f, 1f, 0.10f);
+        var frame = new Color(0.62f, 0.55f, 0.95f, 0.55f);
+
+        // Рамка зоны захвата: 3 на 3 тайла вокруг курсора.
+        var half = TileHalfExtent();
+        handle.DrawRect(new UIBox2(cursor.X - half, cursor.Y - half, cursor.X + half, cursor.Y + half), soft);
+        handle.DrawRect(new UIBox2(cursor.X - half, cursor.Y - half, cursor.X + half, cursor.Y - half + 1), frame);
+        handle.DrawRect(new UIBox2(cursor.X - half, cursor.Y + half - 1, cursor.X + half, cursor.Y + half), frame);
+        handle.DrawRect(new UIBox2(cursor.X - half, cursor.Y - half, cursor.X - half + 1, cursor.Y + half), frame);
+        handle.DrawRect(new UIBox2(cursor.X + half - 1, cursor.Y - half, cursor.X + half, cursor.Y + half), frame);
 
         handle.DrawRect(new UIBox2(cursor.X - 16, cursor.Y - 1, cursor.X + 16, cursor.Y + 1), accent);
         handle.DrawRect(new UIBox2(cursor.X - 1, cursor.Y - 16, cursor.X + 1, cursor.Y + 16), accent);
         handle.DrawRect(new UIBox2(cursor.X - 5, cursor.Y - 5, cursor.X + 5, cursor.Y + 5), soft);
         handle.DrawRect(new UIBox2(cursor.X - 2, cursor.Y - 2, cursor.X + 2, cursor.Y + 2), accent);
+    }
+
+    /// <summary>Половина стороны зоны захвата в UI-пикселях (1.5 тайла).</summary>
+    private float TileHalfExtent()
+    {
+        var screen = _input.MouseScreenPosition;
+        var map = _eye.PixelToMap(screen);
+        var origin = _ui.ScreenToUIPosition(screen).Position;
+        var next = _ui.ScreenToUIPosition(_eye.MapToScreen(map.Offset(new Vector2(1f, 0f)))).Position;
+        var tile = (next - origin).Length();
+        return MathF.Max(8f, tile * 1.5f);
     }
 
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
