@@ -29,6 +29,11 @@ if "%RUNNING%"=="1" (
     echo.
 )
 
+REM --- 1b. Shut down stale Roslyn compiler server: it keeps obj\ DLLs open
+REM        and the build then fails with CS2012 "file is being used by another process".
+taskkill /IM VBCSCompiler.exe /F >nul 2>&1
+dotnet build-server shutdown >nul 2>&1
+
 REM --- 2. Full solution build in Debug ---
 echo [BUILD] dotnet build SpaceStation14.slnx -c Debug
 echo.

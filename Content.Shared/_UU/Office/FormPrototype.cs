@@ -31,7 +31,7 @@ public enum FormKind : byte
 ///     Форма для печатной машинки: лист бумаги остаётся листом, а свойства документа
 ///     появляются в момент печати. Новая форма — это запись в YAML, а не новый верб.
 /// </summary>
-[Prototype("form")]
+[Prototype]
 public sealed partial class FormPrototype : IPrototype
 {
     [IdDataField]
