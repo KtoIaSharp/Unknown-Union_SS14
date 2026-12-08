@@ -1,4 +1,5 @@
 using Content.Shared._UU.Employment;
+using Content.Shared.Containers.ItemSlots;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 
@@ -25,9 +26,19 @@ public sealed partial class PassportComponent : Component
     [ViewVariables] public bool Issued => !string.IsNullOrEmpty(PassportId);
 }
 
-/// <summary>Паспортный стол: заполняет бланк паспорта.</summary>
+/// <summary>Паспортный стол: бланк и фотография лежат на нём, человек выбирается прицелом.</summary>
 [RegisterComponent]
-public sealed partial class PassportDeskComponent : Component;
+public sealed partial class PassportDeskComponent : Component
+{
+    public const string PassportSlotId = "passport";
+    public const string PhotoSlotId = "photo";
+
+    [DataField] public ItemSlot PassportSlot = new();
+    [DataField] public ItemSlot PhotoSlot = new();
+
+    /// <summary>Выбранный для заполнения человек; на клиент не уходит.</summary>
+    [ViewVariables] public NetEntity? Target;
+}
 
 [Serializable, NetSerializable]
 public enum PassportUiKey : byte
@@ -69,21 +80,33 @@ public sealed class PassportBuiState : BoundUserInterfaceState
 [Serializable, NetSerializable]
 public sealed class PassportDeskBuiState : BoundUserInterfaceState
 {
-    public readonly string Name;
-    public readonly string Species;
-    public readonly int Age;
-    public readonly string? Citizenship;
+    public readonly bool HasPassport;
+    public readonly bool HasPhoto;
     public readonly bool HasFaction;
+    public readonly string? FactionName;
+    public readonly string? TargetName;
+    public readonly string? TargetSpecies;
+    public readonly int TargetAge;
 
-    public PassportDeskBuiState(string name, string species, int age, string? citizenship, bool hasFaction)
+    public PassportDeskBuiState(bool hasPassport, bool hasPhoto, bool hasFaction, string? factionName,
+        string? targetName, string? targetSpecies, int targetAge)
     {
-        Name = name;
-        Species = species;
-        Age = age;
-        Citizenship = citizenship;
+        HasPassport = hasPassport;
+        HasPhoto = hasPhoto;
         HasFaction = hasFaction;
+        FactionName = factionName;
+        TargetName = targetName;
+        TargetSpecies = targetSpecies;
+        TargetAge = targetAge;
     }
 }
 
 [Serializable, NetSerializable]
 public sealed class PassportDeskIssueMessage : BoundUserInterfaceMessage;
+
+/// <summary>Игрок выбрал человека, на которого оформляется паспорт.</summary>
+[Serializable, NetSerializable]
+public sealed class PassportDeskTargetMessage(NetEntity target) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity Target = target;
+}

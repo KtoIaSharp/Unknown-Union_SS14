@@ -1,7 +1,7 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                Title="{Loc 'passport-desk-title'}"
-               MinSize="440 320">
+               MinSize="460 340">
     <PanelContainer StyleClasses="PdaBackgroundRect" ModulateSelfOverride="#121212" />
     <PanelContainer StyleClasses="PdaBorderRect" Modulate="#31383f" />
     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
@@ -14,6 +14,11 @@
         </BoxContainer>
         <PanelContainer StyleClasses="LowDivider" HorizontalExpand="True" Margin="10 0 10 6" SetHeight="2" />
 
+        <Label Name="SlotLabel" StyleClasses="ConsoleSubHeading" />
+        <Label Name="PhotoSlotLabel" StyleClasses="ConsoleSubHeading" />
+
+        <PanelContainer StyleClasses="LowDivider" HorizontalExpand="True" Margin="10 6 10 6" SetHeight="2" />
+
         <Label Name="NameLabel" StyleClasses="ConsoleText" />
         <Label Name="SpeciesLabel" StyleClasses="ConsoleText" />
         <Label Name="AgeLabel" StyleClasses="ConsoleText" />
@@ -21,9 +26,13 @@
 
         <PanelContainer StyleClasses="LowDivider" HorizontalExpand="True" Margin="10 6 10 6" SetHeight="2" />
 
-        <Button Name="IssueButton" StyleClasses="ButtonColorRed" MinWidth="200" HorizontalAlignment="Center"
-                Text="{Loc 'passport-desk-issue'}" />
-        <RichTextLabel Name="Footer" StyleClasses="LabelSubText" MaxWidth="420" Margin="0 6 0 0"
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8" HorizontalAlignment="Center">
+            <Button Name="PickTargetButton" StyleClasses="ButtonColorRed" MinWidth="180"
+                    Text="{Loc 'passport-desk-pick-target'}" />
+            <Button Name="IssueButton" StyleClasses="ButtonColorRed" MinWidth="180"
+                    Text="{Loc 'passport-desk-issue'}" />
+        </BoxContainer>
+        <RichTextLabel Name="Footer" StyleClasses="LabelSubText" MaxWidth="440" Margin="0 6 0 0"
                        Text="{Loc 'passport-desk-footer'}" />
     </BoxContainer>
 </DefaultWindow>

@@ -175,11 +175,27 @@
   - type: InteractionOutline
   - type: Anchorable
   - type: PassportDesk
-  - type: FactionBound
+  - type: ItemSlots
+    slots:
+      passport:
+        name: Бланк паспорта
+        whitelist:
+          components:
+          - Passport
+      photo:
+        name: Фотография
+        whitelist:
+          components:
+          - WorkPhoto
+  - type: ContainerContainer
+    containers:
+      passport: !type:ContainerSlot
+      photo: !type:ContainerSlot
   - type: UserInterface
     interfaces:
       enum.PassportUiKey.Desk:
         type: PassportDeskBui
+  - type: FactionBound
 
 - type: entity
   parent: BaseStructure

@@ -39,7 +39,7 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 $engineDir = Join-Path $root 'RobustToolbox'
-$patch = 'Tools/patches/robust-reflectionmanager-null-guard.patch'
+$patches = @('Tools/patches/robust-reflectionmanager-null-guard.patch', 'Tools/patches/robust-assemblytypechecker-format-guard.patch')
 
 if (-not (Test-Path (Join-Path $engineDir '.git'))) {
     throw "RobustToolbox submodule is not initialised. Run: git submodule update --init --recursive"
@@ -62,17 +62,20 @@ if ($LASTEXITCODE -ne 0) { throw "cannot check out '$Ref'" }
 $version = (git -C $engineDir describe --tags --always).Trim()
 Write-Host "    engine is now $version"
 
-Write-Host '==> re-applying the UU engine patch'
-git -C $engineDir checkout -- Robust.Shared/Reflection/ReflectionManager.cs
-git -C $engineDir apply "..\$patch"
-if ($LASTEXITCODE -ne 0) {
-    throw @"
+Write-Host '==> re-applying the UU engine patches'
+git -C $engineDir checkout -- Robust.Shared/Reflection/ReflectionManager.cs Robust.Shared/ContentPack/AssemblyTypeChecker.cs
+foreach ($patch in $patches) {
+    Write-Host "    $patch"
+    git -C $engineDir apply "..\$patch"
+    if ($LASTEXITCODE -ne 0) {
+        throw @"
 $patch does not apply to this engine version.
-The file changed upstream: inspect RobustToolbox/Robust.Shared/Reflection/ReflectionManager.cs,
-move the null-guard (_sawmill != null) to the new location, regenerate the patch with
-    git -C RobustToolbox diff -- Robust.Shared/Reflection/ReflectionManager.cs > $patch
+The file changed upstream: inspect the touched engine file, move the UU change to the new location,
+regenerate the patch with
+    git -C RobustToolbox diff -- <file> > $patch
 and fix the header comment. Nothing was built.
 "@
+    }
 }
 
 Write-Host '==> staging submodule bump'

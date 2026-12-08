@@ -12,13 +12,17 @@ namespace Content.Client._UU.Identity;
 public sealed partial class PassportDeskWindow : DefaultWindow
 {
     public event Action? OnIssueRequested;
+    public event Action? OnTargetRequested;
 
     public PassportDeskWindow()
     {
         RobustXamlLoader.Load(this);
         DeviceView.SetPrototype("PassportDesk");
         IssueButton.OnPressed += _ => OnIssueRequested?.Invoke();
+        PickTargetButton.OnPressed += _ => OnTargetRequested?.Invoke();
         StateLabel.Text = Loc.GetString("passport-desk-unbound");
+        SlotLabel.Text = Loc.GetString("passport-desk-no-passport");
+        PhotoSlotLabel.Text = Loc.GetString("passport-desk-no-photo");
         NameLabel.Text = Loc.GetString("passport-label-name", ("value", Loc.GetString("passport-unknown")));
         SpeciesLabel.Text = Loc.GetString("passport-label-species", ("value", Loc.GetString("passport-unknown")));
         AgeLabel.Text = Loc.GetString("passport-label-age", ("value", Loc.GetString("passport-unknown")));
@@ -27,14 +31,27 @@ public sealed partial class PassportDeskWindow : DefaultWindow
 
     public void UpdateState(PassportDeskBuiState state)
     {
-        NameLabel.Text = Loc.GetString("passport-label-name", ("value", state.Name));
-        SpeciesLabel.Text = Loc.GetString("passport-label-species", ("value", Loc.GetString(state.Species)));
-        AgeLabel.Text = Loc.GetString("passport-label-age", ("value", state.Age.ToString()));
+        SlotLabel.Text = state.HasPassport
+            ? Loc.GetString("passport-desk-has-passport")
+            : Loc.GetString("passport-desk-no-passport");
+
+        PhotoSlotLabel.Text = state.HasPhoto
+            ? Loc.GetString("passport-desk-has-photo")
+            : Loc.GetString("passport-desk-no-photo");
+
+        NameLabel.Text = Loc.GetString("passport-label-name",
+            ("value", state.TargetName ?? Loc.GetString("passport-unknown")));
+        SpeciesLabel.Text = Loc.GetString("passport-label-species",
+            ("value", state.TargetSpecies ?? Loc.GetString("passport-unknown")));
+        AgeLabel.Text = Loc.GetString("passport-label-age",
+            ("value", state.TargetName == null ? Loc.GetString("passport-unknown") : state.TargetAge.ToString()));
         CitizenshipLabel.Text = Loc.GetString("passport-label-citizenship",
-            ("value", state.Citizenship ?? Loc.GetString("passport-no-citizenship")));
+            ("value", state.FactionName ?? Loc.GetString("passport-no-citizenship")));
 
         StateLabel.Text = state.HasFaction
-            ? Loc.GetString("passport-desk-bound", ("state", state.Citizenship ?? string.Empty))
+            ? Loc.GetString("passport-desk-bound", ("state", state.FactionName ?? string.Empty))
             : Loc.GetString("passport-desk-unbound");
+
+        IssueButton.Disabled = !state.HasPassport || state.TargetName == null;
     }
 }

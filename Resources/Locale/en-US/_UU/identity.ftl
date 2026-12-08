@@ -136,11 +136,19 @@ passport-examine-voided = [color=red]This passport is voided.[/color]
 
 passport-desk-title = Passport office
 passport-desk-issue = Certify and issue
-passport-desk-footer = Hold a blank passport form. The window fills name, species, age and citizenship; the ID is assigned when you certify.
-passport-desk-needs-blank = You need a blank passport form in your hand.
+passport-desk-footer = Put a blank passport and a photograph into the desk slots. Press "Pick target" and aim at a person — name, species and age fill in automatically; the ID is assigned on certification.
+passport-desk-needs-blank = There is no blank passport in the desk slot.
 passport-desk-issued = Passport issued. ID: {$id}
 passport-desk-bound = State: {$state}
 passport-desk-unbound = This desk is not bound to a state.
+passport-desk-no-passport = Blank: none
+passport-desk-has-passport = Blank: on the desk
+passport-desk-no-photo = Photograph: none
+passport-desk-has-photo = Photograph: on the desk
+passport-desk-pick-target = Pick target
+passport-desk-target-selected = Target selected: {$name}
+passport-desk-needs-target = Pick a target with the crosshair first.
+passport-desk-bad-target = That is not a person or it is too far away.
 
 
 # Passport registry

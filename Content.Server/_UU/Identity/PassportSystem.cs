@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Content.Server._UU.FactionSystem;
+using Content.Shared._UU.Employment;
 using Content.Shared._UU.Identity;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
@@ -15,6 +17,7 @@ using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
 using Robust.Server.GameObjects;
+using Robust.Shared.Containers;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -183,11 +186,11 @@ public sealed class PassportSystem : EntitySystem
     }
 }
 
-/// <summary>Паспортный стол: заполняет пустой бланк паспорта.</summary>
+/// <summary>Паспортный стол: бланк и фото лежат на столе, человек выбирается прицелом.</summary>
 public sealed class PassportDeskSystem : EntitySystem
 {
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly PassportSystem _passports = default!;
     [Dependency] private readonly FactionBoundSystem _factionBound = default!;
@@ -195,21 +198,26 @@ public sealed class PassportDeskSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<PassportDeskComponent, ComponentInit>(OnInit);
+        SubscribeLocalEvent<PassportDeskComponent, ContainerModifiedMessage>(OnContainerModified);
         SubscribeLocalEvent<PassportDeskComponent, ActivateInWorldEvent>(OnActivate);
+        SubscribeLocalEvent<PassportDeskComponent, PassportDeskTargetMessage>(OnTarget);
         SubscribeLocalEvent<PassportDeskComponent, PassportDeskIssueMessage>(OnIssue);
         SubscribeLocalEvent<PassportDeskComponent, BoundUIOpenedEvent>(OnOpened);
     }
+
+    private void OnInit(Entity<PassportDeskComponent> ent, ref ComponentInit args)
+    {
+        _itemSlots.AddItemSlot(ent.Owner, PassportDeskComponent.PassportSlotId, ent.Comp.PassportSlot);
+        _itemSlots.AddItemSlot(ent.Owner, PassportDeskComponent.PhotoSlotId, ent.Comp.PhotoSlot);
+    }
+
+    private void OnContainerModified(Entity<PassportDeskComponent> ent, ref ContainerModifiedMessage args) => UpdateAll(ent);
 
     private void OnActivate(Entity<PassportDeskComponent> ent, ref ActivateInWorldEvent args)
     {
         if (args.Handled || !args.Complex)
             return;
-
-        if (FindBlank(args.User) == null)
-        {
-            _popup.PopupEntity(Loc.GetString("passport-desk-needs-blank"), ent.Owner, args.User, PopupType.MediumCaution);
-            return;
-        }
 
         args.Handled = true;
         UpdateBui(ent, args.User);
@@ -218,67 +226,106 @@ public sealed class PassportDeskSystem : EntitySystem
 
     private void OnOpened(Entity<PassportDeskComponent> ent, ref BoundUIOpenedEvent args) => UpdateBui(ent, args.Actor);
 
-    private void OnIssue(Entity<PassportDeskComponent> ent, ref PassportDeskIssueMessage args)
+    private void OnTarget(Entity<PassportDeskComponent> ent, ref PassportDeskTargetMessage args)
     {
-        if (FindBlank(args.Actor) is not { } blank)
+        if (!TryGetBlank(ent, out _))
         {
             _popup.PopupEntity(Loc.GetString("passport-desk-needs-blank"), ent.Owner, args.Actor, PopupType.MediumCaution);
             return;
         }
 
-        if (!TryComp<HumanoidProfileComponent>(args.Actor, out var profile))
-            return;
-
-        var hasFaction = _factionBound.TryGetFaction(ent, out var factionId, out var factionName);
-        _passports.Issue(blank, args.Actor, profile, hasFaction ? factionName : null, hasFaction ? factionId : null);
-
-        // Фотография из второй руки переносится в паспорт и расходуется.
-        if (FindPhoto(args.Actor) is { } photo && TryComp<WorkPhotoComponent>(photo, out var photoComp) && photoComp.Snapshot != null)
+        if (!TryGetEntity(args.Target, out var targetUid) || targetUid is not { } target ||
+            !TryComp<HumanoidProfileComponent>(target, out _))
         {
-            var card = blank.Comp;
-            card.Photo = photoComp.Snapshot;
-            Dirty(blank.Owner, card);
-            QueueDel(photo);
-            _passports.UpdateBui(blank);
+            _popup.PopupEntity(Loc.GetString("passport-desk-bad-target"), ent.Owner, args.Actor, PopupType.MediumCaution);
+            return;
         }
 
-        _popup.PopupEntity(Loc.GetString("passport-desk-issued", ("id", blank.Comp.PassportId ?? string.Empty)), ent.Owner, args.Actor);
-        UpdateBui(ent, args.Actor);
+        ent.Comp.Target = args.Target;
+        _popup.PopupEntity(Loc.GetString("passport-desk-target-selected", ("name", Name(target))), ent.Owner, args.Actor);
+        UpdateAll(ent);
     }
 
-    private EntityUid? FindPhoto(EntityUid user)
+    private void OnIssue(Entity<PassportDeskComponent> ent, ref PassportDeskIssueMessage args)
     {
-        foreach (var held in _hands.EnumerateHeld(user))
+        if (!TryGetBlank(ent, out var blank))
         {
-            if (HasComp<WorkPhotoComponent>(held))
-                return held;
+            _popup.PopupEntity(Loc.GetString("passport-desk-needs-blank"), ent.Owner, args.Actor, PopupType.MediumCaution);
+            return;
         }
 
-        return null;
+        if (ent.Comp.Target is not { } targetNet || !TryGetEntity(targetNet, out var targetUid) || targetUid is not { } target ||
+            !TryComp<HumanoidProfileComponent>(target, out var profile))
+        {
+            _popup.PopupEntity(Loc.GetString("passport-desk-needs-target"), ent.Owner, args.Actor, PopupType.MediumCaution);
+            return;
+        }
+
+        var hasFaction = _factionBound.TryGetFaction(ent, out var factionId, out var factionName);
+        _passports.Issue(blank, target, profile, hasFaction ? factionName : null, hasFaction ? factionId : null);
+
+        // Фотография лежит в слоте стола: переносим снимок в паспорт и расходуем её.
+        if (_itemSlots.TryGetSlot(ent.Owner, PassportDeskComponent.PhotoSlotId, out var photoSlot) &&
+            photoSlot.Item is { } photo && TryComp<WorkPhotoComponent>(photo, out var photoComp) && photoComp.Snapshot != null)
+        {
+            var passport = blank.Comp;
+            passport.Photo = photoComp.Snapshot;
+            Dirty(blank.Owner, passport);
+            QueueDel(photo);
+        }
+
+        _passports.UpdateBui(blank);
+        _popup.PopupEntity(Loc.GetString("passport-desk-issued", ("id", blank.Comp.PassportId ?? string.Empty)), ent.Owner, args.Actor);
+
+        // Готовый паспорт отдаём в руки, стол остаётся пустым.
+        _itemSlots.TryEjectToHands(ent.Owner, ent.Comp.PassportSlot, args.Actor);
+        ent.Comp.Target = null;
+        UpdateAll(ent);
+    }
+
+    private bool TryGetBlank(Entity<PassportDeskComponent> ent, out Entity<PassportComponent> blank)
+    {
+        blank = default;
+        if (!_itemSlots.TryGetSlot(ent.Owner, PassportDeskComponent.PassportSlotId, out var slot) || slot.Item is not { } uid)
+            return false;
+
+        if (!TryComp<PassportComponent>(uid, out var passport) || passport.Issued)
+            return false;
+
+        blank = (uid, passport);
+        return true;
+    }
+
+    private void UpdateAll(Entity<PassportDeskComponent> ent)
+    {
+        foreach (var actor in _ui.GetActors(ent.Owner, PassportUiKey.Desk))
+            UpdateBui(ent, actor);
     }
 
     private void UpdateBui(Entity<PassportDeskComponent> desk, EntityUid user)
     {
-        if (!TryComp<HumanoidProfileComponent>(user, out var profile))
-            return;
+        var hasPassport = _itemSlots.TryGetSlot(desk.Owner, PassportDeskComponent.PassportSlotId, out var passportSlot) &&
+                          passportSlot.Item != null;
+        var hasPhoto = _itemSlots.TryGetSlot(desk.Owner, PassportDeskComponent.PhotoSlotId, out var photoSlot) &&
+                       photoSlot.Item != null;
 
         var hasFaction = _factionBound.TryGetFaction(desk, out _, out var factionName);
-        _ui.SetUiState(desk.Owner, PassportUiKey.Desk, new PassportDeskBuiState(
-            Name(user), _passports.SpeciesName(profile.Species), profile.Age, factionName, hasFaction));
-    }
 
-    private Entity<PassportComponent>? FindBlank(EntityUid user)
-    {
-        foreach (var held in _hands.EnumerateHeld(user))
+        string? targetName = null;
+        string? targetSpecies = null;
+        var targetAge = 0;
+        if (desk.Comp.Target is { } net && TryGetEntity(net, out var targetUid) && targetUid is { } target &&
+            TryComp<HumanoidProfileComponent>(target, out var profile))
         {
-            if (TryComp<PassportComponent>(held, out var passport) && !passport.Issued)
-                return (held, passport);
+            targetName = Name(target);
+            targetSpecies = _passports.SpeciesName(profile.Species);
+            targetAge = profile.Age;
         }
 
-        return null;
+        _ui.SetUiState(desk.Owner, PassportUiKey.Desk,
+            new PassportDeskBuiState(hasPassport, hasPhoto, hasFaction, factionName, targetName, targetSpecies, targetAge));
     }
 }
-
 
 /// <summary>Passport registry console: list, search by ID and void.</summary>
 public sealed class PassportRegistrySystem : EntitySystem

@@ -136,11 +136,19 @@ passport-examine-voided = [color=red]Паспорт аннулирован.[/col
 
 passport-desk-title = Паспортный стол
 passport-desk-issue = Заверить и выдать
-passport-desk-footer = Вставьте пустой бланк паспорта в руку. В окне заполняются имя, раса, возраст и гражданство, ИД присваивается при заверении.
-passport-desk-needs-blank = Нужен пустой бланк паспорта в руке.
+passport-desk-footer = Положите бланк паспорта и фотографию в слоты стола. Нажмите «Выбрать цель» и укажите человека прицелом — имя, раса и возраст подставятся сами, ИД присваивается при заверении.
+passport-desk-needs-blank = В слоте стола нет пустого бланка паспорта.
 passport-desk-issued = Паспорт выдан. ИД: {$id}
 passport-desk-bound = Государство: {$state}
 passport-desk-unbound = Стол не закреплён за государством.
+passport-desk-no-passport = Бланк: нет
+passport-desk-has-passport = Бланк: лежит на столе
+passport-desk-no-photo = Фотография: нет
+passport-desk-has-photo = Фотография: лежит на столе
+passport-desk-pick-target = Выбрать цель
+passport-desk-target-selected = Цель выбрана: {$name}
+passport-desk-needs-target = Сначала выберите цель прицелом.
+passport-desk-bad-target = Это не человек или он слишком далеко.
 
 
 # Паспортный реестр

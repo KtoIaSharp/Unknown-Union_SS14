@@ -1,0 +1,22 @@
+﻿diff --git a/Robust.Shared/ContentPack/AssemblyTypeChecker.cs b/Robust.Shared/ContentPack/AssemblyTypeChecker.cs
+index 52e5a5fc2..78287db52 100644
+--- a/Robust.Shared/ContentPack/AssemblyTypeChecker.cs
++++ b/Robust.Shared/ContentPack/AssemblyTypeChecker.cs
+@@ -1,4 +1,4 @@
+-﻿using System;
++using System;
+ using System.Collections.Concurrent;
+ using System.Collections.Generic;
+ using System.Collections.Immutable;
+@@ -303,9 +303,9 @@ namespace Robust.Shared.ContentPack
+                             msg = $"{msg}, {argument.Name} {argument.Value}";
+                     }
+                 }
+-                catch (UnsupportedMetadataException e)
++                catch (Exception e)
+                 {
+-                    _sawmill.Error($"{e}");
++                    _sawmill.Error($"{msg} (code {res.Code}, format failed: {e.GetType().Name})");
+                 }
+ 
+                 verifyErrors = true;
