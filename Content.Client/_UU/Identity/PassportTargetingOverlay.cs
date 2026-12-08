@@ -63,6 +63,12 @@ public sealed class PassportTargetingOverlay : Control
     {
         var screen = _input.MouseScreenPosition;
         var map = _eye.PixelToMap(screen);
+        // Пересчёт тайла в пиксели возможен только в той же карте, где стоит глаз:
+        // иначе EyeManager ругается «eye on another map» и возвращает мусор.
+        var eyeMap = _eye.CurrentEye.Position.MapId;
+        if (map.MapId != eyeMap)
+            return 48f;
+
         var origin = _ui.ScreenToUIPosition(screen).Position;
         var next = _ui.ScreenToUIPosition(_eye.MapToScreen(map.Offset(new Vector2(1f, 0f)))).Position;
         var tile = (next - origin).Length();
