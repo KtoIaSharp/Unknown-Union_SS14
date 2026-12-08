@@ -110,7 +110,7 @@ ent-WorkIdCardBlank = пустой бланк удостоверения
     .desc = Пустая пластиковая карта. Оформляется по подписанному договору о трудоустройстве.
 ent-PassportDesk = паспортный стол
     .desc = Заполняет бланки паспортов: имя, фото, возраст, раса и гражданство.
-ent-DocumentPrinter = станок документов
+ent-DocumentFabricator = станок документов
     .desc = Печатает пустые бланки документов из бумаги.
 
 passport-window-title = Паспорт
@@ -142,10 +142,6 @@ passport-desk-issued = Паспорт выдан. ИД: {$id}
 passport-desk-bound = Государство: {$state}
 passport-desk-unbound = Стол не закреплён за государством.
 
-document-printer-verb-passport = Напечатать бланк паспорта
-document-printer-verb-workid = Напечатать бланк удостоверения
-document-printer-needs-paper = Нужен лист бумаги в руке.
-document-printer-printed = Бланк напечатан.
 
 # Паспортный реестр
 ent-PassportRegistryConsole = консоль паспортного реестра

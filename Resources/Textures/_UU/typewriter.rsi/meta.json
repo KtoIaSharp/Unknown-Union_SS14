@@ -1,18 +1,23 @@
 {
   "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Drawn for Unknown Union (UU)",
   "size": {
     "x": 32,
     "y": 32
   },
   "states": [
     {
-      "name": "idle"
+      "name": "idle",
+      "directions": 1
     },
     {
-      "name": "loaded"
+      "name": "loaded",
+      "directions": 1
     },
     {
-      "name": "printed"
+      "name": "printed",
+      "directions": 1
     }
   ]
 }

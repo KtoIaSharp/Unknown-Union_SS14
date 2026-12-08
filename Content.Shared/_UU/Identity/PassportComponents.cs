@@ -25,10 +25,6 @@ public sealed partial class PassportComponent : Component
     [ViewVariables] public bool Issued => !string.IsNullOrEmpty(PassportId);
 }
 
-/// <summary>Станок бланков: печатает пустой паспорт и пустое удостоверение.</summary>
-[RegisterComponent]
-public sealed partial class DocumentPressComponent : Component;
-
 /// <summary>Паспортный стол: заполняет бланк паспорта.</summary>
 [RegisterComponent]
 public sealed partial class PassportDeskComponent : Component;

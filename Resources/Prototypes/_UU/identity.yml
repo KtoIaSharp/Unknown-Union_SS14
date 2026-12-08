@@ -34,10 +34,15 @@
   description: Считывает удостоверение и заносит должность, тег и имя в реестр государства.
   components:
   - type: Sprite
-    sprite: Objects/Devices/forensic_scanner.rsi
+    sprite: _UU/position_scanner.rsi
     state: icon
   - type: Item
     size: Small
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
   - type: PositionScanner
   - type: FactionBound
 
@@ -88,9 +93,15 @@
   description: Ставится на подписанное удостоверение о работе. Без печати сканер должности карту не читает.
   components:
   - type: Sprite
-    state: stamp-cap
+    sprite: _UU/registry_stamp.rsi
+    state: icon
   - type: Item
     size: Tiny
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
   - type: WorkRegistryStamp
   - type: FactionBound
 
@@ -121,37 +132,17 @@
   parent: WorkIdCard
   id: WorkIdCardBlank
   name: blank work certificate
-  description: An empty work certificate form printed by the document press.
+  description: An empty work certificate form, printed on the document fabricator.
 
 - type: entity
-  parent: BaseStructure
-  id: DocumentPrinter
-  name: document press
-  description: Prints blank documents from paper. Passports, work certificates and other forms.
-  placement:
-    mode: SnapgridCenter
+  parent: Autolathe
+  id: DocumentFabricator
+  name: document fabricator
+  description: An autolathe retooled for state paperwork. Prints blank passports, work certificates, cameras, scanners and registry machines.
   components:
-  - type: Sprite
-    sprite: _UU/typewriter.rsi
-    state: idle
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.45,-0.35,0.45,0.35"
-        density: 200
-        mask:
-        - MachineMask
-        layer:
-        - MidImpassable
-        - LowImpassable
-  - type: ApcPowerReceiver
-    powerLoad: 100
-  - type: ExtensionCableReceiver
-  - type: InteractionOutline
-  - type: Anchorable
-  - type: DocumentPress
+  - type: Lathe
+    staticPacks:
+    - DocumentStatic
 
 - type: entity
   parent: BaseStructure

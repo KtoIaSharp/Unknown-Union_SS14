@@ -1,0 +1,94 @@
+- type: latheRecipe
+  id: PassportBlankRecipe
+  result: PassportBlank
+  completetime: 1
+  categories:
+  - Tools
+  materials:
+    Plastic: 50
+    Steel: 20
+
+- type: latheRecipe
+  id: WorkIdCardBlankRecipe
+  result: WorkIdCardBlank
+  completetime: 1
+  categories:
+  - Tools
+  materials:
+    Plastic: 50
+
+- type: latheRecipe
+  id: PositionScannerRecipe
+  result: PositionScanner
+  completetime: 4
+  categories:
+  - Tools
+  materials:
+    Steel: 200
+    Plastic: 100
+    Glass: 100
+
+- type: latheRecipe
+  id: WorkIdRegistryStampRecipe
+  result: WorkRegistryStamp
+  completetime: 3
+  categories:
+  - Tools
+  materials:
+    Steel: 100
+    Plastic: 50
+
+- type: latheRecipe
+  id: PhotoCameraRecipe
+  result: PhotoCamera
+  completetime: 3
+  categories:
+  - Tools
+  materials:
+    Steel: 150
+    Plastic: 150
+    Glass: 100
+
+- type: latheRecipe
+  id: TypewriterRecipe
+  result: Typewriter
+  completetime: 5
+  categories:
+  - Machines
+  materials:
+    Steel: 500
+    Plastic: 150
+
+- type: latheRecipe
+  id: PassportDeskRecipe
+  result: PassportDesk
+  completetime: 6
+  categories:
+  - Machines
+  materials:
+    Steel: 800
+    Plastic: 300
+    Glass: 300
+
+- type: latheRecipe
+  id: WorkRegistryConsoleRecipe
+  result: WorkRegistryConsole
+  completetime: 6
+  categories:
+  - Machines
+  materials:
+    Steel: 500
+    Plastic: 200
+    Glass: 200
+
+- type: latheRecipePack
+  id: DocumentStatic
+  recipes:
+  - PassportBlankRecipe
+  - WorkIdCardBlankRecipe
+  - PositionScannerRecipe
+  - WorkIdRegistryStampRecipe
+  - PhotoCameraRecipe
+  - TypewriterRecipe
+  - PassportDeskRecipe
+  - WorkRegistryConsoleRecipe

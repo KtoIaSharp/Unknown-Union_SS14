@@ -279,68 +279,6 @@ public sealed class PassportDeskSystem : EntitySystem
     }
 }
 
-/// <summary>Станок бланков: печатает пустой паспорт и пустое удостоверение из бумаги.</summary>
-public sealed class DocumentPressSystem : EntitySystem
-{
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeLocalEvent<DocumentPressComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
-    }
-
-    private void OnGetVerbs(Entity<DocumentPressComponent> ent, ref GetVerbsEvent<Verb> args)
-    {
-        if (!args.CanInteract || !args.CanAccess)
-            return;
-
-        var user = args.User;
-        var hasPaper = FindPaper(user) != null;
-
-        args.Verbs.Add(new Verb
-        {
-            Text = Loc.GetString("document-printer-verb-passport"),
-            Icon = new SpriteSpecifier.Rsi(new ResPath("/Textures/_UU/verb_icons.rsi"), "document"),
-            Disabled = !hasPaper,
-            Act = () => Print(ent, user, "PassportBlank"),
-        });
-
-        args.Verbs.Add(new Verb
-        {
-            Text = Loc.GetString("document-printer-verb-workid"),
-            Icon = new SpriteSpecifier.Rsi(new ResPath("/Textures/_UU/verb_icons.rsi"), "document"),
-            Disabled = !hasPaper,
-            Act = () => Print(ent, user, "WorkIdCardBlank"),
-        });
-    }
-
-    private void Print(Entity<DocumentPressComponent> ent, EntityUid user, string proto)
-    {
-        if (FindPaper(user) is not { } paper)
-        {
-            _popup.PopupEntity(Loc.GetString("document-printer-needs-paper"), ent.Owner, user, PopupType.MediumCaution);
-            return;
-        }
-
-        QueueDel(paper);
-        var blank = Spawn(proto, Transform(user).Coordinates);
-        _hands.TryForcePickupAnyHand(user, blank);
-        _popup.PopupEntity(Loc.GetString("document-printer-printed"), ent.Owner, user);
-    }
-
-    private EntityUid? FindPaper(EntityUid user)
-    {
-        foreach (var held in _hands.EnumerateHeld(user))
-        {
-            if (HasComp<PaperComponent>(held))
-                return held;
-        }
-
-        return null;
-    }
-}
 
 /// <summary>Passport registry console: list, search by ID and void.</summary>
 public sealed class PassportRegistrySystem : EntitySystem

@@ -110,7 +110,7 @@ ent-WorkIdCardBlank = blank work certificate
     .desc = An empty plastic card. It is filled from a signed employment contract.
 ent-PassportDesk = passport office
     .desc = Fills blank passports: name, photo, age, species and citizenship.
-ent-DocumentPrinter = document press
+ent-DocumentFabricator = document fabricator
     .desc = Prints blank document forms from paper.
 
 passport-window-title = Passport
@@ -142,10 +142,6 @@ passport-desk-issued = Passport issued. ID: {$id}
 passport-desk-bound = State: {$state}
 passport-desk-unbound = This desk is not bound to a state.
 
-document-printer-verb-passport = Print passport form
-document-printer-verb-workid = Print work certificate form
-document-printer-needs-paper = You need a sheet of paper in your hand.
-document-printer-printed = Form printed.
 
 # Passport registry
 ent-PassportRegistryConsole = passport registry console
