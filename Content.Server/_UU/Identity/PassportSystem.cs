@@ -241,6 +241,16 @@ public sealed class PassportDeskSystem : EntitySystem
             return;
         }
 
+        // Человек должен стоять в зоне 3×3 тайла вокруг стола, а не рядом с тем, кто заполняет.
+        var deskXform = Transform(ent.Owner);
+        var targetXform = Transform(target);
+        if (deskXform.MapID != targetXform.MapID ||
+            (targetXform.WorldPosition - deskXform.WorldPosition).Length() > 1.5f)
+        {
+            _popup.PopupEntity(Loc.GetString("passport-desk-bad-target"), ent.Owner, args.Actor, PopupType.MediumCaution);
+            return;
+        }
+
         ent.Comp.Target = args.Target;
         _popup.PopupEntity(Loc.GetString("passport-desk-target-selected", ("name", Name(target))), ent.Owner, args.Actor);
         UpdateAll(ent);

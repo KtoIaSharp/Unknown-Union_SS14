@@ -1,5 +1,7 @@
 using Content.Shared._UU.Identity;
 using Robust.Client.UserInterface;
+using Robust.Shared.GameObjects;
+using Robust.Shared.IoC;
 
 namespace Content.Client._UU.Identity;
 
@@ -69,7 +71,7 @@ public sealed class PassportDeskBui : BoundUserInterface
 
         _window.Visible = false;
 
-        _overlay = new PassportTargetingOverlay();
+        _overlay = new PassportTargetingOverlay(IoCManager.Resolve<IEntityManager>().GetNetEntity(Owner));
         _overlay.TargetPicked += net =>
         {
             SendMessage(new PassportDeskTargetMessage(net));
